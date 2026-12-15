@@ -81,7 +81,6 @@ const questions = [
 ["Antrenman planında ne tercih edersin?",["Tüm vücut antrenmanı","Bölgesel antrenman","Karma program","Bana uygun olanı sistem belirlesin"]]
 ];
 
-/* ---------- Hareket kütüphanesi ---------- */
 const LIB = {
  gym:{
   squat:"Goblet squat veya leg press", lunge:"Dambıllı geri adım lunge", hinge:"Dambıllı Romanian deadlift (hafif)",
@@ -130,22 +129,18 @@ function buildProgram(a){
  const beginner = exp==="Yeni başlıyorum"||exp==="1-6 ay"||level==="Çoğunlukla hareketsizim"||skill==="Yeni öğreniyorum";
  const sleepLow = sleep==="5 saatten az"||sleep==="5-6 saat"||sleep==="Düzensiz";
 
- /* Ekipman seviyesi */
  let tier = equip==="Tam donanımlı spor salonu"?"gym":equip==="Dambıl ve temel ekipmanlar"?"db":equip==="Direnç bandı"?"band":"bw";
  if(place==="Açık alanda" && tier!=="gym") tier="bw";
  if(style==="Vücut ağırlığı") tier = tier==="gym"||tier==="db"?tier:"bw";
 
- /* Gün sayısı */
  let days = daysA==="1-2 gün"?2:parseInt(daysA);
  if(days===6){days=5;notes.push("6 gün seçtin; ancak yeni bir programda haftada en fazla 5 gün öneriyoruz. Fazlası toparlanmayı zorlaştırır.");}
  if(beginner && days>3){days=3;notes.push("Başlangıç seviyesinde ilk 4 hafta haftada 3 gün yeterli. Alışınca gün sayısını artırabilirsin.");}
  if(minor && days>4){days=4;}
 
- /* Süre -> egzersiz sayısı */
  const minutes=parseInt(durA);
  const nEx={30:4,45:5,60:6,75:6,90:7}[minutes]||5;
 
- /* Set / tekrar */
  const base={
   "Genel sağlık ve hareketlilik":{s:2,r:"10-12"},
   "Güç kazanmak":{s:3,r:"6-8"},
@@ -162,9 +157,7 @@ function buildProgram(a){
   ?"Her setin sonunda en az 4 tekrar daha yapabileceğin bir yükte bitir."
   :"Her setin sonunda 2-3 tekrar daha yapabileceğin bir yükte bitir.";
 
- /* Plan yapısı */
  let structure = pref==="Tüm vücut antrenmanı"?"fb":pref==="Bölgesel antrenman"?"split":(days<=3?"fb":"split");
- if(structure==="split" && days<2) structure="fb";
  let seq=[];
  if(structure==="fb"){
   for(let i=0;i<days;i++) seq.push(i%2===0?{n:"Tüm Vücut A",p:FB_A}:{n:"Tüm Vücut B",p:FB_B});
@@ -173,11 +166,9 @@ function buildProgram(a){
   seq=order.slice(0,days);
  }
 
- /* Mobilite */
  const mobText = mob==="Evet, önemli"?"10 dk hareketlilik (kalça, omuz, sırt)":mob==="Ara sıra"?"5 dk hafif esneme":"3-5 dk soğuma yürüyüşü ve esneme";
 
- /* Kardiyo */
- let cSessions = cardio==="Seviyorum"?2:cardio==="Ara sıra yaparım"?1:1;
+ let cSessions = cardio==="Seviyorum"?2:1;
  if(goal==="Dayanıklılığı geliştirmek") cSessions+=1;
  if(style==="Kardiyo") cSessions+=1;
  if(goal==="Güç kazanmak" && style!=="Kardiyo") cSessions=Math.min(cSessions,1);
@@ -186,7 +177,6 @@ function buildProgram(a){
  let cType = cardio==="Pek tercih etmiyorum"?"tempolu yürüyüş":cardio==="Yeni denemek istiyorum"?"tempolu yürüyüş, hafif bisiklet veya hafif tempo koşu (hangisi hoşuna giderse)":"tempolu yürüyüş, bisiklet veya hafif tempo koşu";
  if(minutes===30 && sleepLow) cSessions=Math.min(cSessions,1);
 
- /* Çıktı HTML */
  let html="";
  const wd=WEEKDAYS[days]||[];
  html+=`<div class="result-item"><b>Program yapısı:</b><br>Haftada ${days} gün, ${structure==="fb"?"tüm vücut":"üst/alt vücut"} düzeni, antrenman başı yaklaşık ${minutes} dk.${wd.length?`<br><span class="note">Önerilen günler: ${wd.join(" – ")} (aralarında dinlenme olsun)</span>`:""}</div>`;
@@ -199,15 +189,12 @@ function buildProgram(a){
  });
 
  html+=`<div class="result-item"><b>Kardiyo (opsiyonel ek):</b><br>Haftada ${cSessions} kez, ${cDur}, ${cType}. Ağır alt vücut gününün hemen ardına koyma; sohbet edebilecek tempoda kal.</div>`;
-
  html+=`<div class="result-item"><b>Yoğunluk:</b><br>${effort} Teknik bozuluyorsa yükü düşür.</div>`;
-
  html+=`<div class="result-item"><b>4 haftalık ilerleme:</b><br>Hafta 1-2: Hareketleri öğren, hafif yükle yap.<br>Hafta 3: Tekrar sayısını üst sınıra çıkar${s<3?" veya 1 set ekle":""}.<br>Hafta 4: Yükü/hacmi hafifçe düşür, toparlan; sonra yeni döngüye geç.</div>`;
 
  if(beginner) notes.push("Hareketleri yeni öğreniyorsan her hareketi 3 saniyede indir, kontrollü çık ve mümkünse bir uzmandan teknik kontrolü al.");
  if(sleepLow) notes.push("Uykun yetersiz/düzensiz görünüyor. Toparlanma için set sayısını düşük tuttuk; mümkünse 7-8 saat uykuyu hedefle.");
  if(minor) notes.push("Yaş grubuna yönelik not: Tekniğe, kontrollü harekete ve dinlenmeye öncelik ver. Maksimum yük deneme. Mümkünse bir yetişkin veya antrenör gözetiminde çalış.");
- if(tier==="bw" && (equip!=="Ekipmanım yok")) notes.push("Seçtiğin ortam nedeniyle hareketleri ekipmansız/açık alan uyumlu seçtik.");
  notes.forEach(n=>{html+=`<div class="result-item"><b>Not:</b><br>${n}</div>`;});
 
  html+=`<div class="warn">Ağrı, baş dönmesi, nefes darlığı veya normal olmayan bir rahatsızlık hissedersen antrenmanı bırak ve bir sağlık uzmanına danış. Bu program genel bir başlangıç önerisidir, kişiye özel tıbbi veya antrenörlük hizmeti değildir.</div>`;
