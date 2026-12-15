@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -7,43 +6,30 @@
 <title>AZIZ MOD | Kişisel Antrenman Testi</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#101010;color:#f5f5f5;
- font-family:Arial,sans-serif;padding:24px 16px;
-}
+body{margin:0;background:#101010;color:#f5f5f5;font-family:Arial,sans-serif;padding:24px 16px}
 .container{max-width:650px;margin:auto}
 header{text-align:center;margin:20px 0 35px}
 .logo{font-size:34px;font-weight:900;letter-spacing:5px}
 .sub{color:#999;font-size:13px;letter-spacing:2px}
 h2{font-size:23px;margin-bottom:8px}
+h4{margin:0 0 10px;font-size:16px}
 p{color:#aaa;line-height:1.6}
 .progress{height:5px;background:#333;border-radius:10px;margin:25px 0}
-.bar{height:5px;background:#fff;width:0%;border-radius:10px}
-.question{
- background:#191919;border:1px solid #303030;
- border-radius:15px;padding:22px;margin:15px 0;
-}
+.bar{height:5px;background:#fff;width:0%;border-radius:10px;transition:width .3s}
+.question{background:#191919;border:1px solid #303030;border-radius:15px;padding:22px;margin:15px 0}
 .question h3{font-size:16px;margin-top:0}
-label{
- display:block;padding:13px;margin:9px 0;
- background:#242424;border:1px solid #383838;
- border-radius:9px;cursor:pointer;font-size:14px;
-}
-label:has(input:checked){
- border-color:white;background:#333;
-}
+label{display:block;padding:13px;margin:9px 0;background:#242424;border:1px solid #383838;border-radius:9px;cursor:pointer;font-size:14px}
+label:has(input:checked){border-color:white;background:#333}
 input{margin-right:9px;accent-color:white}
-button{
- width:100%;padding:16px;border:0;border-radius:10px;
- background:#fff;color:#111;font-size:15px;
- font-weight:bold;cursor:pointer;margin-top:20px;
-}
-button:disabled{opacity:.4}
-#result{
- display:none;background:#191919;padding:24px;
- border-radius:15px;margin-top:25px;border:1px solid #444;
-}
-.result-item{padding:12px 0;border-bottom:1px solid #333}
+button{width:100%;padding:16px;border:0;border-radius:10px;background:#fff;color:#111;font-size:15px;font-weight:bold;cursor:pointer;margin-top:20px}
+#result{display:none;background:#191919;padding:24px;border-radius:15px;margin-top:25px;border:1px solid #444}
+.result-item{padding:12px 0;border-bottom:1px solid #333;font-size:14px;line-height:1.6}
+.day{background:#222;border:1px solid #3a3a3a;border-radius:12px;padding:16px;margin:14px 0}
+.day ol{margin:0;padding-left:20px}
+.day li{padding:5px 0;font-size:14px;color:#ddd}
+.day li span{color:#fff;font-weight:bold}
+.note{color:#bbb;font-size:13px;margin-top:10px}
+.warn{background:#2a1f1f;border:1px solid #5a3535;border-radius:10px;padding:14px;margin:14px 0;font-size:13px;line-height:1.6;color:#e8c9c9}
 .small{font-size:12px;color:#888}
 </style>
 </head>
@@ -56,30 +42,23 @@ button:disabled{opacity:.4}
 </header>
 
 <h2>Kişisel Antrenman Testi</h2>
-<p>
- Seni tanımak ve hedeflerine uygun bir başlangıç planı
- oluşturmak için aşağıdaki 15 soruyu cevapla.
-</p>
+<p>Seni tanımak ve hedeflerine uygun bir başlangıç planı oluşturmak için aşağıdaki 15 soruyu cevapla.</p>
 
 <div class="progress"><div class="bar" id="bar"></div></div>
 
 <form id="quiz">
-
 <div id="questions"></div>
-
 <button type="submit">SONUÇLARIMI OLUŞTUR</button>
 </form>
 
 <div id="result">
  <h2>AZIZ MOD ANALİZİ</h2>
- <p>Cevaplarına göre başlangıç önerin:</p>
+ <p>Cevaplarına göre başlangıç programın:</p>
  <div id="output"></div>
  <button onclick="location.reload()">TESTİ YENİDEN ÇÖZ</button>
 </div>
 
-<p class="small">
- AZIZ MOD © 2026 — Kişisel gelişim ve antrenman platformu.
-</p>
+<p class="small">AZIZ MOD © 2026 — Kişisel gelişim ve antrenman platformu. Bu içerik genel bilgilendirme amaçlıdır; tıbbi tavsiye veya bireysel antrenörlük hizmeti yerine geçmez.</p>
 
 </div>
 
@@ -102,76 +81,155 @@ const questions = [
 ["Antrenman planında ne tercih edersin?",["Tüm vücut antrenmanı","Bölgesel antrenman","Karma program","Bana uygun olanı sistem belirlesin"]]
 ];
 
-const questionsDiv=document.getElementById("questions");
+/* ---------- Hareket kütüphanesi ---------- */
+const LIB = {
+ gym:{
+  squat:"Goblet squat veya leg press", lunge:"Dambıllı geri adım lunge", hinge:"Dambıllı Romanian deadlift (hafif)",
+  bridge:"Ağırlıklı kalça köprüsü", push:"Göğüs press (makine veya dambıl)", shoulder:"Oturarak dambıl omuz press",
+  row:"Oturarak kablo row veya makine row", pull2:"Lat pulldown", core:"Plank", core2:"Dead bug"},
+ db:{
+  squat:"Goblet squat", lunge:"Dambıllı geri adım lunge", hinge:"Dambıllı Romanian deadlift (hafif)",
+  bridge:"Dambıllı kalça köprüsü", push:"Dambıllı yer press veya şınav", shoulder:"Dambıl omuz press",
+  row:"Tek kol dambıl row", pull2:"Eğilerek iki kol dambıl row", core:"Plank", core2:"Dead bug"},
+ band:{
+  squat:"Bantlı squat", lunge:"Bantlı geri adım lunge", hinge:"Bantlı good morning",
+  bridge:"Bantlı kalça köprüsü", push:"Bantlı göğüs press veya şınav", shoulder:"Bantlı omuz press",
+  row:"Bantlı row", pull2:"Bantlı lat çekiş (yüksek noktadan)", core:"Plank", core2:"Dead bug"},
+ bw:{
+  squat:"Vücut ağırlığı squat", lunge:"Geri adım lunge", hinge:"Tek bacak kök deadlift (desteksiz, kontrollü)",
+  bridge:"Kalça köprüsü", push:"Şınav (zorsa yüksek zeminde / dizde)", shoulder:"Pike şınav (yüksek zeminde)",
+  row:"Sağlam masa altı row veya Superman", pull2:"Superman tutuşu", core:"Plank", core2:"Dead bug"}
+};
+const FB_A=["squat","push","row","hinge","core","lunge","shoulder"];
+const FB_B=["lunge","shoulder","pull2","bridge","core2","squat","push"];
+const UP=["push","row","shoulder","pull2","core","core2"];
+const LOW=["squat","hinge","lunge","bridge","core","core2"];
+const WEEKDAYS={2:["Pzt","Prş"],3:["Pzt","Çar","Cum"],4:["Pzt","Sal","Prş","Cum"],5:["Pzt","Sal","Çar","Cum","Cmt"]};
 
+const questionsDiv=document.getElementById("questions");
 questions.forEach((q,i)=>{
  const box=document.createElement("div");
  box.className="question";
  box.innerHTML=`<h3>${i+1}. ${q[0]}</h3>`+
- q[1].map((option,j)=>`
- <label>
- <input type="radio" name="q${i}" value="${option}" required>
- ${option}
- </label>`).join("");
+ q[1].map(option=>`<label><input type="radio" name="q${i}" value="${option}" required>${option}</label>`).join("");
  questionsDiv.appendChild(box);
 });
 
 const form=document.getElementById("quiz");
 const bar=document.getElementById("bar");
-
 form.addEventListener("change",()=>{
- const count=questions.filter((q,i)=>
- form.querySelector(`input[name="q${i}"]:checked`)
- ).length;
+ const count=questions.filter((q,i)=>form.querySelector(`input[name="q${i}"]:checked`)).length;
  bar.style.width=(count/15*100)+"%";
 });
 
+function buildProgram(a){
+ const [age,exp,goal,daysA,durA,place,equip,level,style,cardio,mob,skill,restr,sleep,pref]=a;
+ const notes=[];
+
+ const minor = age==="13-15"||age==="16-17";
+ const beginner = exp==="Yeni başlıyorum"||exp==="1-6 ay"||level==="Çoğunlukla hareketsizim"||skill==="Yeni öğreniyorum";
+ const sleepLow = sleep==="5 saatten az"||sleep==="5-6 saat"||sleep==="Düzensiz";
+
+ /* Ekipman seviyesi */
+ let tier = equip==="Tam donanımlı spor salonu"?"gym":equip==="Dambıl ve temel ekipmanlar"?"db":equip==="Direnç bandı"?"band":"bw";
+ if(place==="Açık alanda" && tier!=="gym") tier="bw";
+ if(style==="Vücut ağırlığı") tier = tier==="gym"||tier==="db"?tier:"bw";
+
+ /* Gün sayısı */
+ let days = daysA==="1-2 gün"?2:parseInt(daysA);
+ if(days===6){days=5;notes.push("6 gün seçtin; ancak yeni bir programda haftada en fazla 5 gün öneriyoruz. Fazlası toparlanmayı zorlaştırır.");}
+ if(beginner && days>3){days=3;notes.push("Başlangıç seviyesinde ilk 4 hafta haftada 3 gün yeterli. Alışınca gün sayısını artırabilirsin.");}
+ if(minor && days>4){days=4;}
+
+ /* Süre -> egzersiz sayısı */
+ const minutes=parseInt(durA);
+ const nEx={30:4,45:5,60:6,75:6,90:7}[minutes]||5;
+
+ /* Set / tekrar */
+ const base={
+  "Genel sağlık ve hareketlilik":{s:2,r:"10-12"},
+  "Güç kazanmak":{s:3,r:"6-8"},
+  "Dayanıklılığı geliştirmek":{s:2,r:"15-20"},
+  "Fitness seviyemi geliştirmek":{s:3,r:"8-12"},
+  "Daha düzenli spor alışkanlığı kazanmak":{s:2,r:"10-12"}
+ }[goal];
+ let s=base.s, r=base.r;
+ if(beginner){s=2; r=goal==="Dayanıklılığı geliştirmek"?"12-15":"10-12";}
+ if(minor){s=Math.min(s,3); if(goal==="Güç kazanmak") r="10-12";}
+ if(sleepLow && s>2) s-=1;
+ const rest=(goal==="Güç kazanmak"&&!beginner&&!minor)?"90 sn":"60 sn";
+ const effort=(beginner||minor)
+  ?"Her setin sonunda en az 4 tekrar daha yapabileceğin bir yükte bitir."
+  :"Her setin sonunda 2-3 tekrar daha yapabileceğin bir yükte bitir.";
+
+ /* Plan yapısı */
+ let structure = pref==="Tüm vücut antrenmanı"?"fb":pref==="Bölgesel antrenman"?"split":(days<=3?"fb":"split");
+ if(structure==="split" && days<2) structure="fb";
+ let seq=[];
+ if(structure==="fb"){
+  for(let i=0;i<days;i++) seq.push(i%2===0?{n:"Tüm Vücut A",p:FB_A}:{n:"Tüm Vücut B",p:FB_B});
+ }else{
+  const order=[{n:"Üst Vücut",p:UP},{n:"Alt Vücut",p:LOW},{n:"Üst Vücut",p:UP},{n:"Alt Vücut",p:LOW},{n:"Tüm Vücut",p:FB_A}];
+  seq=order.slice(0,days);
+ }
+
+ /* Mobilite */
+ const mobText = mob==="Evet, önemli"?"10 dk hareketlilik (kalça, omuz, sırt)":mob==="Ara sıra"?"5 dk hafif esneme":"3-5 dk soğuma yürüyüşü ve esneme";
+
+ /* Kardiyo */
+ let cSessions = cardio==="Seviyorum"?2:cardio==="Ara sıra yaparım"?1:1;
+ if(goal==="Dayanıklılığı geliştirmek") cSessions+=1;
+ if(style==="Kardiyo") cSessions+=1;
+ if(goal==="Güç kazanmak" && style!=="Kardiyo") cSessions=Math.min(cSessions,1);
+ cSessions=Math.min(cSessions,3);
+ let cDur = cardio==="Seviyorum"||style==="Kardiyo"?"20-30 dk":"15-20 dk";
+ let cType = cardio==="Pek tercih etmiyorum"?"tempolu yürüyüş":cardio==="Yeni denemek istiyorum"?"tempolu yürüyüş, hafif bisiklet veya hafif tempo koşu (hangisi hoşuna giderse)":"tempolu yürüyüş, bisiklet veya hafif tempo koşu";
+ if(minutes===30 && sleepLow) cSessions=Math.min(cSessions,1);
+
+ /* Çıktı HTML */
+ let html="";
+ const wd=WEEKDAYS[days]||[];
+ html+=`<div class="result-item"><b>Program yapısı:</b><br>Haftada ${days} gün, ${structure==="fb"?"tüm vücut":"üst/alt vücut"} düzeni, antrenman başı yaklaşık ${minutes} dk.${wd.length?`<br><span class="note">Önerilen günler: ${wd.join(" – ")} (aralarında dinlenme olsun)</span>`:""}</div>`;
+
+ html+=`<div class="result-item"><b>Isınma (her antrenmanda, 5-8 dk):</b><br>Hafif tempolu yürüyüş/yerinde hareket, kol ve kalça çevirmeleri, ardından ilk hareketin hafif bir seti.</div>`;
+
+ seq.forEach((d,idx)=>{
+  const list=d.p.slice(0,nEx).map(k=>`<li><span>${LIB[tier][k]}</span> — ${s} set × ${(k==="core"||k==="core2")?(k==="core"?"20-40 sn":"8-10 tekrar/taraf"):r+" tekrar"}</li>`).join("");
+  html+=`<div class="day"><h4>${wd[idx]?wd[idx]+" · ":""}Gün ${idx+1}: ${d.n}</h4><ol>${list}</ol><p class="note">Set arası dinlenme: ${rest}. Bitişte: ${mobText}.</p></div>`;
+ });
+
+ html+=`<div class="result-item"><b>Kardiyo (opsiyonel ek):</b><br>Haftada ${cSessions} kez, ${cDur}, ${cType}. Ağır alt vücut gününün hemen ardına koyma; sohbet edebilecek tempoda kal.</div>`;
+
+ html+=`<div class="result-item"><b>Yoğunluk:</b><br>${effort} Teknik bozuluyorsa yükü düşür.</div>`;
+
+ html+=`<div class="result-item"><b>4 haftalık ilerleme:</b><br>Hafta 1-2: Hareketleri öğren, hafif yükle yap.<br>Hafta 3: Tekrar sayısını üst sınıra çıkar${s<3?" veya 1 set ekle":""}.<br>Hafta 4: Yükü/hacmi hafifçe düşür, toparlan; sonra yeni döngüye geç.</div>`;
+
+ if(beginner) notes.push("Hareketleri yeni öğreniyorsan her hareketi 3 saniyede indir, kontrollü çık ve mümkünse bir uzmandan teknik kontrolü al.");
+ if(sleepLow) notes.push("Uykun yetersiz/düzensiz görünüyor. Toparlanma için set sayısını düşük tuttuk; mümkünse 7-8 saat uykuyu hedefle.");
+ if(minor) notes.push("Yaş grubuna yönelik not: Tekniğe, kontrollü harekete ve dinlenmeye öncelik ver. Maksimum yük deneme. Mümkünse bir yetişkin veya antrenör gözetiminde çalış.");
+ if(tier==="bw" && (equip!=="Ekipmanım yok")) notes.push("Seçtiğin ortam nedeniyle hareketleri ekipmansız/açık alan uyumlu seçtik.");
+ notes.forEach(n=>{html+=`<div class="result-item"><b>Not:</b><br>${n}</div>`;});
+
+ html+=`<div class="warn">Ağrı, baş dönmesi, nefes darlığı veya normal olmayan bir rahatsızlık hissedersen antrenmanı bırak ve bir sağlık uzmanına danış. Bu program genel bir başlangıç önerisidir, kişiye özel tıbbi veya antrenörlük hizmeti değildir.</div>`;
+ return html;
+}
+
 form.addEventListener("submit",function(e){
  e.preventDefault();
-
- const answers=questions.map((q,i)=>
- form.querySelector(`input[name="q${i}"]:checked`).value
- );
-
- const days=answers[3];
- const experience=answers[1];
- const goal=answers[2];
- const location=answers[5];
- const equipment=answers[6];
+ const answers=questions.map((q,i)=>form.querySelector(`input[name="q${i}"]:checked`).value);
  const restriction=answers[12];
- const age=answers[0];
-
  let output="";
-
- output+=`<div class="result-item"><b>Hedefin:</b><br>${goal}</div>`;
- output+=`<div class="result-item"><b>Spor geçmişin:</b><br>${experience}</div>`;
- output+=`<div class="result-item"><b>Antrenman sıklığın:</b><br>${days}</div>`;
- output+=`<div class="result-item"><b>Antrenman ortamın:</b><br>${location}</div>`;
- output+=`<div class="result-item"><b>Ekipmanların:</b><br>${equipment}</div>`;
-
- let recommendation="";
-
- if(days==="1-2 gün") recommendation="Haftada 1-2 gün, dinlenme araları bulunan temel çalışmalar.";
- else if(days==="3 gün") recommendation="Haftada 3 gün, aralarda dinlenme bulunan tüm vücut çalışmaları.";
- else if(days==="4 gün") recommendation="Haftada 4 gün, dengeli çalışma ve toparlanma günleri.";
- else recommendation="Haftada 4-5 günü aşmayan, dinlenme günleri içeren dengeli bir başlangıç planı.";
-
- if(experience==="Yeni başlıyorum" || experience==="1-6 ay"){
- recommendation="Temel hareketleri öğrenmeye odaklanan, düşük yoğunluklu ve kademeli bir başlangıç planı.";
- }
-
- output+=`<div class="result-item"><b>Başlangıç planı önerisi:</b><br>${recommendation}</div>`;
-
- if(age==="13-15" || age==="16-17"){
- output+=`<div class="result-item"><b>Yaş grubuna yönelik not:</b><br>Tekniğe, kontrollü harekete, yeterli dinlenmeye ve uzman gözetimine öncelik ver. Ağır yük veya maksimum performans hedefleme.</div>`;
- }
+ output+=`<div class="result-item"><b>Hedefin:</b><br>${answers[2]}</div>`;
+ output+=`<div class="result-item"><b>Spor geçmişin:</b><br>${answers[1]}</div>`;
+ output+=`<div class="result-item"><b>Antrenman sıklığın:</b><br>${answers[3]}</div>`;
+ output+=`<div class="result-item"><b>Antrenman ortamın:</b><br>${answers[5]}</div>`;
+ output+=`<div class="result-item"><b>Ekipmanların:</b><br>${answers[6]}</div>`;
 
  if(restriction!=="Hayır"){
- output+=`<div class="result-item"><b>Önemli:</b><br>Egzersiz kısıtlaması veya sağlık durumun nedeniyle otomatik antrenman önerisi oluşturulmadı. Uygun egzersizler için sağlık uzmanından değerlendirme al.</div>`;
+  output+=`<div class="warn"><b>Önemli:</b><br>Egzersiz kısıtlaması veya sağlık durumun nedeniyle otomatik antrenman programı oluşturulmadı. Uygun egzersizler için önce bir sağlık uzmanından (doktor/fizyoterapist) değerlendirme al.</div>`;
  }else{
- output+=`<div class="result-item"><b>Sonraki adım:</b><br>Bu sonuç bir başlangıç değerlendirmesidir. Hareket tekniği ve toparlanma durumuna göre planın ayrıntıları belirlenmelidir.</div>`;
+  output+=buildProgram(answers);
  }
-
  document.getElementById("output").innerHTML=output;
  form.style.display="none";
  document.getElementById("result").style.display="block";
