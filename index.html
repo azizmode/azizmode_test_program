@@ -31,16 +31,29 @@ button{width:100%;padding:16px;border:0;border-radius:10px;background:#fff;color
 .note{color:#bbb;font-size:13px;margin-top:10px}
 .warn{background:#2a1f1f;border:1px solid #5a3535;border-radius:10px;padding:14px;margin:14px 0;font-size:13px;line-height:1.6;color:#e8c9c9}
 .small{font-size:12px;color:#888}
+body{background:transparent}
+html{background:#0b0b0b}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(8,8,8,.75),rgba(8,8,8,.88)),var(--foto) 25% top/cover no-repeat,radial-gradient(circle at 80% 10%,#3a3a3a,transparent 45%),repeating-linear-gradient(135deg,#111 0 40px,#161616 40px 80px)}
+.tabs{display:flex;gap:8px;margin-bottom:25px}
+.tab,.chip{margin:0;background:#242424;color:#ddd;border:1px solid #444}
+.tab.on,.chip.on{background:#fff;color:#111}
+#search{width:100%;padding:15px;border-radius:10px;border:1px solid #444;background:#191919;color:#fff;font-size:16px;margin:0}
+#chips{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.chip{width:auto;padding:9px 12px;font-size:12px;border-radius:20px}
+.ex{display:block;padding:11px 0;border-top:1px solid #333;color:#fff;text-decoration:none;font-size:14px}
+.ex small{display:block;color:#999;margin-top:3px}
+.day li a{color:#fff;font-weight:bold}
+:root{--foto:url("arkaplan.jpg")}
+.hero{aspect-ratio:1086/1448;background:var(--foto) center/cover;border-radius:15px;margin-bottom:25px}
 </style>
 </head>
 <body>
 <div class="container">
 
-<header>
- <div class="logo">AZIZ MOD</div>
- <div class="sub">KENDİ MODUNU OLUŞTUR</div>
-</header>
+<div class="hero" role="img" aria-label="Aziz spor salonunda"></div>
 
+<nav class="tabs"><button type="button" class="tab on" data-v="test">Antrenman Testi</button><button type="button" class="tab" data-v="lib">Hareket Kütüphanesi</button></nav>
+<section id="test">
 <h2>Kişisel Antrenman Testi</h2>
 <p>Seni tanımak ve hedeflerine uygun bir başlangıç planı oluşturmak için aşağıdaki 15 soruyu cevapla.</p>
 
@@ -57,6 +70,15 @@ button{width:100%;padding:16px;border:0;border-radius:10px;background:#fff;color
  <div id="output"></div>
  <button onclick="location.reload()">TESTİ YENİDEN ÇÖZ</button>
 </div>
+
+</section>
+<section id="lib" hidden>
+<h2>Hareket Kütüphanesi</h2>
+<p>Ara ya da kas grubunu seç. Bir harekete dokununca YouTube'da nasıl yapıldığını arar.</p>
+<input type="search" id="search" placeholder="Ara: curl, göğüs, dumbbell..." aria-label="Hareket ara">
+<div id="chips"></div>
+<div id="list"></div>
+</section>
 
 <p class="small">AZIZ MOD © 2026 — Kişisel gelişim ve antrenman platformu. Bu içerik genel bilgilendirme amaçlıdır; tıbbi tavsiye veya bireysel antrenörlük hizmeti yerine geçmez.</p>
 
@@ -82,27 +104,18 @@ const questions = [
 ];
 
 const LIB = {
- gym:{
-  squat:"Goblet squat veya leg press", lunge:"Dambıllı geri adım lunge", hinge:"Dambıllı Romanian deadlift (hafif)",
-  bridge:"Ağırlıklı kalça köprüsü", push:"Göğüs press (makine veya dambıl)", shoulder:"Oturarak dambıl omuz press",
-  row:"Oturarak kablo row veya makine row", pull2:"Lat pulldown", core:"Plank", core2:"Dead bug"},
- db:{
-  squat:"Goblet squat", lunge:"Dambıllı geri adım lunge", hinge:"Dambıllı Romanian deadlift (hafif)",
-  bridge:"Dambıllı kalça köprüsü", push:"Dambıllı yer press veya şınav", shoulder:"Dambıl omuz press",
-  row:"Tek kol dambıl row", pull2:"Eğilerek iki kol dambıl row", core:"Plank", core2:"Dead bug"},
- band:{
-  squat:"Bantlı squat", lunge:"Bantlı geri adım lunge", hinge:"Bantlı good morning",
-  bridge:"Bantlı kalça köprüsü", push:"Bantlı göğüs press veya şınav", shoulder:"Bantlı omuz press",
-  row:"Bantlı row", pull2:"Bantlı lat çekiş (yüksek noktadan)", core:"Plank", core2:"Dead bug"},
- bw:{
-  squat:"Vücut ağırlığı squat", lunge:"Geri adım lunge", hinge:"Tek bacak kök deadlift (desteksiz, kontrollü)",
-  bridge:"Kalça köprüsü", push:"Şınav (zorsa yüksek zeminde / dizde)", shoulder:"Pike şınav (yüksek zeminde)",
-  row:"Sağlam masa altı row veya Superman", pull2:"Superman tutuşu", core:"Plank", core2:"Dead bug"}
+ gym:{fly:"Pec Deck Fly",lateral:"Lateral Raise",rear:"Reverse Pec Deck",calf:"Standing Calf Raise Machine",forearm:"Dumbbell Wrist Curl",squat:"Goblet Squat / Leg Press",lunge:"Dumbbell Reverse Lunge",hinge:"Dumbbell Romanian Deadlift",bridge:"Barbell Hip Thrust",push:"Chest Press",shoulder:"Seated Dumbbell Shoulder Press",row:"Seated Cable Row",pull2:"Lat Pulldown",curl:"Dumbbell Biceps Curl",triceps:"Cable Triceps Pushdown",core:"Plank",core2:"Dead Bug"},
+ db:{fly:"Dumbbell Fly",lateral:"Lateral Raise",rear:"Rear Delt Fly",calf:"Dumbbell Calf Raise",forearm:"Dumbbell Wrist Curl",squat:"Goblet Squat",lunge:"Dumbbell Reverse Lunge",hinge:"Dumbbell Romanian Deadlift",bridge:"Dumbbell Glute Bridge",push:"Dumbbell Floor Press",shoulder:"Dumbbell Shoulder Press",row:"One-Arm Dumbbell Row",pull2:"Bent-Over Dumbbell Row",curl:"Dumbbell Biceps Curl",triceps:"Overhead Dumbbell Triceps Extension",core:"Plank",core2:"Dead Bug"},
+ band:{fly:"Banded Chest Fly",lateral:"Banded Lateral Raise",rear:"Band Pull-Apart",calf:"Banded Calf Raise",forearm:"Banded Wrist Curl",squat:"Banded Squat",lunge:"Banded Reverse Lunge",hinge:"Banded Good Morning",bridge:"Banded Glute Bridge",push:"Banded Chest Press",shoulder:"Banded Shoulder Press",row:"Banded Row",pull2:"Banded Lat Pulldown",curl:"Banded Biceps Curl",triceps:"Banded Triceps Pushdown",core:"Plank",core2:"Dead Bug"},
+ bw:{fly:"Wide Push-Up",lateral:"Plank to Push-Up",rear:"Prone Y-T-W Raise",calf:"Standing Calf Raise",forearm:"Towel Grip Hold",squat:"Bodyweight Squat",lunge:"Reverse Lunge",hinge:"Single-Leg Romanian Deadlift",bridge:"Glute Bridge",push:"Push-Up",shoulder:"Pike Push-Up",row:"Inverted Row",pull2:"Superman Hold",curl:"Towel Biceps Curl",triceps:"Close-Grip Push-Up",core:"Plank",core2:"Dead Bug"}
 };
-const FB_A=["squat","push","row","hinge","core","lunge","shoulder"];
-const FB_B=["lunge","shoulder","pull2","bridge","core2","squat","push"];
-const UP=["push","row","shoulder","pull2","core","core2"];
-const LOW=["squat","hinge","lunge","bridge","core","core2"];
+const FB_A=["squat","hinge","push","row","shoulder","curl","triceps","calf","core"];
+const FB_B=["lunge","bridge","push","pull2","shoulder","curl","triceps","calf","core2"];
+const UP=["push","row","shoulder","pull2","lateral","curl","triceps"];
+const LOW=["squat","hinge","lunge","bridge","calf","core","core2"];
+const PUSH=["push","fly","shoulder","lateral","triceps"];
+const PULL=["pull2","row","rear","curl","forearm"];
+const yt=n=>"https://www.youtube.com/results?search_query="+encodeURIComponent(n+" form");
 const WEEKDAYS={2:["Pzt","Prş"],3:["Pzt","Çar","Cum"],4:["Pzt","Sal","Prş","Cum"],5:["Pzt","Sal","Çar","Cum","Cmt"]};
 
 const questionsDiv=document.getElementById("questions");
@@ -157,13 +170,13 @@ function buildProgram(a){
   ?"Her setin sonunda en az 4 tekrar daha yapabileceğin bir yükte bitir."
   :"Her setin sonunda 2-3 tekrar daha yapabileceğin bir yükte bitir.";
 
- let structure = pref==="Tüm vücut antrenmanı"?"fb":pref==="Bölgesel antrenman"?"split":(days<=3?"fb":"split");
- let seq=[];
- if(structure==="fb"){
-  for(let i=0;i<days;i++) seq.push(i%2===0?{n:"Tüm Vücut A",p:FB_A}:{n:"Tüm Vücut B",p:FB_B});
+ const P={n:"Push (Göğüs · Omuz · Arka Kol)",p:PUSH},L={n:"Pull (Sırt · Pazu · Ön Kol)",p:PULL},G={n:"Legs (Bacak · Kalça · Karın)",p:LOW},U={n:"Upper (Üst Vücut)",p:UP},W={n:"Lower (Alt Vücut)",p:LOW};
+ let split="Full Body",seq=[];
+ if(pref==="Tüm vücut antrenmanı"){
+  for(let i=0;i<days;i++) seq.push(i%2===0?{n:"Full Body A",p:FB_A}:{n:"Full Body B",p:FB_B});
  }else{
-  const order=[{n:"Üst Vücut",p:UP},{n:"Alt Vücut",p:LOW},{n:"Üst Vücut",p:UP},{n:"Alt Vücut",p:LOW},{n:"Tüm Vücut",p:FB_A}];
-  seq=order.slice(0,days);
+  split={2:"Upper / Lower",3:"Push / Pull / Legs",4:"Upper / Lower",5:"Push / Pull / Legs + Upper / Lower"}[days];
+  seq={2:[U,W],3:[P,L,G],4:[U,W,U,W],5:[P,L,G,U,W]}[days];
  }
 
  const mobText = mob==="Evet, önemli"?"10 dk hareketlilik (kalça, omuz, sırt)":mob==="Ara sıra"?"5 dk hafif esneme":"3-5 dk soğuma yürüyüşü ve esneme";
@@ -177,14 +190,16 @@ function buildProgram(a){
  let cType = cardio==="Pek tercih etmiyorum"?"tempolu yürüyüş":cardio==="Yeni denemek istiyorum"?"tempolu yürüyüş, hafif bisiklet veya hafif tempo koşu (hangisi hoşuna giderse)":"tempolu yürüyüş, bisiklet veya hafif tempo koşu";
  if(minutes===30 && sleepLow) cSessions=Math.min(cSessions,1);
 
+ if(minutes<=45) notes.push("Süren kısa: hareketleri ikişerli eşleştir (süperset). Birini yap, hemen diğerine geç, sonra dinlen. İlk haftalar süre biraz uzayabilir.");
  let html="";
  const wd=WEEKDAYS[days]||[];
- html+=`<div class="result-item"><b>Program yapısı:</b><br>Haftada ${days} gün, ${structure==="fb"?"tüm vücut":"üst/alt vücut"} düzeni, antrenman başı yaklaşık ${minutes} dk.${wd.length?`<br><span class="note">Önerilen günler: ${wd.join(" – ")} (aralarında dinlenme olsun)</span>`:""}</div>`;
+ html+=`<div class="result-item"><b>Program yapısı:</b><br>Haftada ${days} gün, ${split} düzeni, antrenman başı yaklaşık ${minutes} dk.${wd.length?`<br><span class="note">Önerilen günler: ${wd.join(" – ")} (aralarında dinlenme olsun)</span>`:""}</div>`;
 
  html+=`<div class="result-item"><b>Isınma (her antrenmanda, 5-8 dk):</b><br>Hafif tempolu yürüyüş/yerinde hareket, kol ve kalça çevirmeleri, ardından ilk hareketin hafif bir seti.</div>`;
 
  seq.forEach((d,idx)=>{
-  const list=d.p.slice(0,nEx).map(k=>`<li><span>${LIB[tier][k]}</span> — ${s} set × ${(k==="core"||k==="core2")?(k==="core"?"20-40 sn":"8-10 tekrar/taraf"):r+" tekrar"}</li>`).join("");
+  const keys=d.p;
+  const list=keys.map(k=>`<li><a href="${yt(LIB[tier][k])}" target="_blank" rel="noopener">${LIB[tier][k]}</a> — ${s} set × ${k==="core"?"20-40 sn":k==="core2"?"8-10 tekrar/taraf":k==="forearm"&&LIB[tier][k]==="Towel Grip Hold"?"20-30 sn":r+" tekrar"}</li>`).join("");
   html+=`<div class="day"><h4>${wd[idx]?wd[idx]+" · ":""}Gün ${idx+1}: ${d.n}</h4><ol>${list}</ol><p class="note">Set arası dinlenme: ${rest}. Bitişte: ${mobText}.</p></div>`;
  });
 
@@ -221,6 +236,106 @@ form.addEventListener("submit",function(e){
  form.style.display="none";
  document.getElementById("result").style.display="block";
  document.getElementById("result").scrollIntoView({behavior:"smooth"});
+});
+const RAW=`Göğüs (Chest)
+Barbell Bench Press|Düz sehpada bar itiş|Bar
+Incline Dumbbell Press|Eğik sehpada dambıl itiş|Dambıl
+Dumbbell Fly|Dambılla göğüs açış|Dambıl
+Chest Press Machine|Makinede göğüs itiş|Makine
+Cable Crossover|Kabloda çapraz birleştirme|Kablo
+Push-Up|Şınav|Vücut ağırlığı
+Sırt (Back)
+Deadlift|Yerden bar kaldırış|Bar
+Lat Pulldown|Yukarıdan göğse çekiş|Makine
+Pull-Up|Barfiks|Vücut ağırlığı
+Barbell Row|Eğilerek bar çekiş|Bar
+One-Arm Dumbbell Row|Tek kol dambıl çekiş|Dambıl
+Seated Cable Row|Oturarak kablo çekiş|Kablo
+Back Extension|Bel ve sırt doğrultma|Makine
+Omuz (Shoulders)
+Overhead Press|Ayakta baş üstü itiş|Bar
+Dumbbell Shoulder Press|Dambıl omuz itiş|Dambıl
+Lateral Raise|Yana kaldırış|Dambıl
+Front Raise|Öne kaldırış|Dambıl
+Rear Delt Fly|Arka omuz açış|Dambıl
+Face Pull|İpi yüze çekiş|Kablo
+Barbell Shrug|Trapez omuz silkme|Bar
+Ön Kol - Pazu (Biceps)
+Barbell Curl|Bar ile pazu bükme|Bar
+Dumbbell Biceps Curl|Dambıl ile pazu bükme|Dambıl
+Hammer Curl|Avuçlar karşılıklı bükme|Dambıl
+Incline Dumbbell Curl|Eğik sehpada bükme|Dambıl
+Preacher Curl|Destekli sehpada bükme|Bar
+Concentration Curl|Oturarak tek kol bükme|Dambıl
+Cable Curl|Kabloda bükme|Kablo
+Chin-Up|Ters tutuş barfiks|Vücut ağırlığı
+Arka Kol (Triceps)
+Triceps Pushdown|Kabloda aşağı itiş|Kablo
+Overhead Triceps Extension|Baş üstünde açış|Dambıl
+Skull Crusher|Yatarak alna doğru indirme|Bar
+Close-Grip Bench Press|Dar tutuş bench press|Bar
+Triceps Dip|Paralel barda dips|Vücut ağırlığı
+Dumbbell Kickback|Eğilerek geriye açış|Dambıl
+Diamond Push-Up|Elmas şınav|Vücut ağırlığı
+Bilek - Kavrama (Forearms)
+Wrist Curl|Bilek bükme|Dambıl
+Reverse Wrist Curl|Ters bilek bükme|Dambıl
+Reverse Curl|Ters tutuş bükme|Bar
+Farmer's Walk|Ağırlıkla yürüyüş|Dambıl
+Ön Bacak (Quadriceps)
+Barbell Back Squat|Sırtta barla çömelme|Bar
+Goblet Squat|Göğüste ağırlıkla çömelme|Dambıl
+Leg Press|Makinede bacak itiş|Makine
+Walking Lunge|Yürüyerek lunge|Dambıl
+Bulgarian Split Squat|Arka ayak yüksekte squat|Dambıl
+Leg Extension|Makinede diz açma|Makine
+Arka Bacak - Kalça (Hamstrings & Glutes)
+Romanian Deadlift|Kalçadan menteşe hareketi|Bar
+Lying Leg Curl|Yatarak diz bükme|Makine
+Barbell Hip Thrust|Barla kalça itiş|Bar
+Glute Bridge|Kalça köprüsü|Vücut ağırlığı
+Cable Kickback|Kabloda geriye tekme|Kablo
+Hip Abduction|Bacakları yana açma|Makine
+Baldır (Calves)
+Standing Calf Raise|Ayakta parmak ucuna yükselme|Makine
+Seated Calf Raise|Oturarak parmak ucuna yükselme|Makine
+Karın (Core)
+Plank|Sabit duruş|Vücut ağırlığı
+Side Plank|Yan plank|Vücut ağırlığı
+Dead Bug|Sırtüstü kol-bacak uzatma|Vücut ağırlığı
+Crunch|Yarım mekik|Vücut ağırlığı
+Hanging Knee Raise|Barda diz çekme|Vücut ağırlığı
+Russian Twist|Oturarak gövde döndürme|Vücut ağırlığı
+Cable Woodchopper|Kabloda çapraz çekiş|Kablo
+Kardiyo (Cardio)
+Treadmill Run|Koşu bandı|Makine
+Stationary Bike|Sabit bisiklet|Makine
+Rowing Machine|Kürek makinesi|Makine
+Jump Rope|İp atlama|Vücut ağırlığı
+Burpee|Çök-sıçra|Vücut ağırlığı
+Mountain Climber|Dağcı hareketi|Vücut ağırlığı`;
+const groups=[];
+RAW.split("\n").forEach(l=>{const p=l.split("|");p.length===1?groups.push({g:l,m:[]}):groups[groups.length-1].m.push(p);});
+let active="Tümü";
+const norm=t=>t.toLocaleLowerCase("tr").replace(/ı/g,"i");
+const chips=document.getElementById("chips"),listEl=document.getElementById("list"),search=document.getElementById("search");
+function render(){
+ const q=norm(search.value.trim());
+ const html=groups.filter(x=>active==="Tümü"||x.g===active).map(x=>{
+  const m=x.m.filter(p=>!q||norm(p.join(" ")+" "+x.g).includes(q));
+  return m.length?`<div class="day"><h4>${x.g}</h4>${m.map(p=>`<a class="ex" href="${yt(p[0])}" target="_blank" rel="noopener"><b>${p[0]}</b><small>${p[1]} · ${p[2]}</small></a>`).join("")}</div>`:"";
+ }).join("");
+ listEl.innerHTML=html||"<p>Sonuç bulunamadı.</p>";
+}
+["Tümü",...groups.map(x=>x.g)].forEach(g=>{
+ const c=document.createElement("button");c.type="button";c.className="chip"+(g===active?" on":"");c.textContent=g;
+ c.onclick=()=>{active=g;chips.querySelectorAll(".chip").forEach(e=>e.classList.toggle("on",e===c));render();};
+ chips.appendChild(c);
+});
+search.addEventListener("input",render);render();
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
+ document.querySelectorAll(".tab").forEach(e=>e.classList.toggle("on",e===t));
+ ["test","lib"].forEach(id=>document.getElementById(id).hidden=id!==t.dataset.v);
 });
 </script>
 </body>
